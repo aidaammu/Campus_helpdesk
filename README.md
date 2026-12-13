@@ -42,18 +42,22 @@ campus_helpdesk/
 ├── helpdesk.py
 ├── app.py
 ├── run_questions.py
+├── score.py
+├── sample_questions.json
 ├── requirements.txt.txt
 └── README.md
 ```
 
 ## 📄 Main Python Files
 
-| File               | Description                                                                                                |
-| ------------------ | ---------------------------------------------------------------------------------------------------------- |
-| `helpdesk.py`      | Core AI engine that handles document retrieval, hybrid search, prompt instructions, and answer generation. |
-| `app.py`           | Streamlit application that provides the interactive chatbot interface.                                     |
-| `run_questions.py` | Executes predefined or custom questions and generates JSON result files.                                   |
-| `requirements.txt` | Contains the Python libraries and dependencies required to run the project.                                |
+| File                    | Description                                                                                                |
+| ----------------------- | ---------------------------------------------------------------------------------------------------------- |
+| `helpdesk.py`           | Core AI engine that handles document retrieval, hybrid search, prompt instructions, and answer generation. |
+| `app.py`                | Streamlit application that provides the interactive chatbot interface.                                     |
+| `run_questions.py`      | Executes predefined or custom questions and generates JSON result files.                                   |
+| `score.py`              | Evaluates chatbot performance by analyzing generated responses and calculating evaluation scores.          |
+| `sample_questions.json` | Contains predefined sample questions used for testing and evaluating the chatbot.                          |
+| `requirements.txt`      | Contains the Python libraries and dependencies required to run the project.                                |
 
 ## 📚 Knowledge Base
 
@@ -112,18 +116,29 @@ The chatbot will open in your browser.
 
 ## 🧪 Testing and Evaluation
 
-Run the sample benchmark questions:
+The project includes automated testing and evaluation using sample questions and a scoring script.
+
+### Run Sample Questions
 
 ```bash
 python run_questions.py
 ```
+
+### Evaluate Chatbot Performance
+
+```bash
+python score.py
+```
+
+- **sample_questions.json:** Provides predefined questions for chatbot testing.
+- **run_questions.py:** Executes the questions and generates result files.
+- **score.py:** Evaluates chatbot responses and calculates performance scores.
 
 ## 🎯 Project Objective
 
 The main objective of NFIT Campus Help Desk AI is to simplify student access to institutional information by providing a centralized, intelligent, and reliable question-answering system.
 
 It reduces the need for students to manually search through multiple policy documents and helps them find relevant academic and administrative information quickly.
-
 
 ## 👩‍💻 Project Type
 
@@ -132,3 +147,5 @@ It reduces the need for students to manually search through multiple policy docu
 **Domain:** Artificial Intelligence | Generative AI | Natural Language Processing | Information Retrieval
 
 **Institution:** Northfield Institute of Technology (NFIT)
+
+##
