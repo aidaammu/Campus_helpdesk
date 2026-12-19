@@ -73,6 +73,9 @@ def run_evaluation(questions_file: Path, output_md: Path) -> None:
 
 
 if __name__ == "__main__":
-    q_path = ROOT_DIR / (sys.argv[1] if len(sys.argv) > 1 else "sample_questions.json")
-    out_path = ROOT_DIR / "eval" / (sys.argv[2] if len(sys.argv) > 2 else "experiments.md")
+    default_q = Path(__file__).resolve().parent / "test_set.json"
+    q_path = Path(sys.argv[1]) if len(sys.argv) > 1 else default_q
+    if not q_path.is_absolute():
+        q_path = ROOT_DIR / q_path
+    out_path = ROOT_DIR / "eval" / (sys.argv[2] if len(sys.argv) > 2 else "eval_report.md")
     run_evaluation(q_path, out_path)

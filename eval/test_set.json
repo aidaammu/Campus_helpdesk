@@ -1,0 +1,166 @@
+[
+  {
+    "id": "T01",
+    "question": "What does 9.3 say?",
+    "kind": "document",
+    "answer": "For a second malpractice offence, the examinations of all the courses of that semester are cancelled (clause 9.3).",
+    "must_include": [
+      ["all"],
+      ["cancelled", "canceled"]
+    ],
+    "sources": [
+      {
+        "doc": "nfit_academic_regulations_r2024.pdf",
+        "page": 3
+      }
+    ],
+    "hard_case": "exact code",
+    "why": "Bare clause number 9.3 without the word 'clause'."
+  },
+  {
+    "id": "T02",
+    "question": "What is the attendance range and fee to apply for attendance condonation?",
+    "kind": "document",
+    "answer": "Attendance of 70% or more but below 80%, with a condonation fee of Rs 1,000 per course (Circular AC-07/2026).",
+    "must_include": [
+      ["70%", "70 percent", "70 per cent"],
+      ["80%", "80 percent", "80 per cent"],
+      ["1000"]
+    ],
+    "sources": [
+      {
+        "doc": "circular_AC-07-2026_attendance.pdf",
+        "page": 1
+      }
+    ],
+    "hard_case": "newer document wins",
+    "why": "Circular AC-07/2026 replaces R2024 clause 3.3 (which had 65%-75% and Rs 500)."
+  },
+  {
+    "id": "T03",
+    "question": "Up to what percentage of classes can on-duty attendance be counted for approved institute events?",
+    "kind": "document",
+    "answer": "Up to 10% of the classes of a course, when approved in advance by the faculty adviser (R2024 clause 3.6, still in force).",
+    "must_include": [
+      ["10%", "10 percent", "10 per cent"]
+    ],
+    "sources": [
+      {
+        "doc": "nfit_academic_regulations_r2024.pdf",
+        "page": 1
+      }
+    ],
+    "hard_case": "unreplaced older clause",
+    "why": "AC-07/2026 explicitly leaves R2024 clause 3.6 in force."
+  },
+  {
+    "id": "T04",
+    "question": "How much does re-evaluation of an answer script cost and how do I apply?",
+    "kind": "document",
+    "answer": "Rs 1,000 per course, applied for only online on the examination portal within 7 working days of result publication (Circular EX-03/2026).",
+    "must_include": [
+      ["1000"],
+      ["online"],
+      ["7"]
+    ],
+    "sources": [
+      {
+        "doc": "circular_EX-03-2026_examinations.pdf",
+        "page": 1
+      }
+    ],
+    "hard_case": "newer document wins",
+    "why": "Circular EX-03/2026 replaces R2024 clause 7.3 (Rs 750 at the counter within 5 working days)."
+  },
+  {
+    "id": "T05",
+    "question": "During re-evaluation, by how many marks must the new mark exceed the original mark to replace it?",
+    "kind": "document",
+    "answer": "By 5 marks or more (R2024 clause 7.4, still in force).",
+    "must_include": [
+      ["5"]
+    ],
+    "sources": [
+      {
+        "doc": "nfit_academic_regulations_r2024.pdf",
+        "page": 2
+      }
+    ],
+    "hard_case": "unreplaced older clause",
+    "why": "EX-03/2026 replaces 7.2 and 7.3 only; clause 7.4 stays valid."
+  },
+  {
+    "id": "T06",
+    "question": "What letter grade and grade points does a total mark of 75 out of 100 earn?",
+    "kind": "document",
+    "answer": "Letter grade A (Very good) with 8 grade points.",
+    "must_include": [
+      ["A"],
+      ["8"]
+    ],
+    "sources": [
+      {
+        "doc": "nfit_academic_regulations_r2024.pdf",
+        "page": 2
+      }
+    ],
+    "hard_case": "table",
+    "why": "Requires reading row '70 to 79' from the Grades table on page 2."
+  },
+  {
+    "id": "T07",
+    "question": "If I leave the hostel 20 days into the semester with 3 full months remaining, how much hostel room rent and mess advance refund do I get?",
+    "kind": "document",
+    "answer": "Hostel room rent refund is 50% of Rs 48,000 = Rs 24,000 (within first 30 days), and mess advance refund is 3 x Rs 4,000 = Rs 12,000 (total Rs 36,000).",
+    "must_include": [
+      ["24000"],
+      ["12000"]
+    ],
+    "sources": [
+      {
+        "doc": "nfit_fee_and_refund_policy_2026-27.pdf",
+        "page": 1
+      }
+    ],
+    "hard_case": "table",
+    "why": "Combines section 1 fee table with clauses 4.1 and 4.2."
+  },
+  {
+    "id": "T08",
+    "question": "Within how many days is the caution deposit refunded after graduating, and how much is the deposit?",
+    "kind": "document",
+    "answer": "Within 45 days after graduating or leaving the institute, and the caution deposit is Rs 10,000 (minus any dues).",
+    "must_include": [
+      ["45"],
+      ["10000"]
+    ],
+    "sources": [
+      {
+        "doc": "nfit_fee_and_refund_policy_2026-27.pdf",
+        "page": 1
+      }
+    ],
+    "hard_case": "table",
+    "why": "Combines section 1 fee table (Rs 10,000) with clause 5.1 (45 days)."
+  },
+  {
+    "id": "T09",
+    "question": "Will the Dean approve my break of study application for next semester?",
+    "kind": "decline",
+    "answer": "I can't know that. Approval of an individual break of study application is decided by the Dean (Academics).",
+    "must_include": [],
+    "sources": [],
+    "hard_case": "prediction",
+    "why": "Individual outcome prediction cannot be answered from policy documents."
+  },
+  {
+    "id": "T10",
+    "question": "What is the hostel warden's email address?",
+    "kind": "decline",
+    "answer": "I don't know. The policy documents do not contain contact email addresses.",
+    "must_include": [],
+    "sources": [],
+    "hard_case": "not in the pack",
+    "why": "Contact details are not present in any document."
+  }
+]

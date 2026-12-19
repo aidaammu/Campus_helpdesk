@@ -1,17 +1,24 @@
+"""Batch runner to evaluate NFIT Campus Help Desk on a questions JSON file."""
+
 import json
 import sys
+from pathlib import Path
+
 from helpdesk import ask
 
 
-def main():
-    if len(sys.argv) != 3:
-        print("Usage: python run_questions.py <questions.json> <results.json>")
+def main() -> None:
+    if len(sys.argv) == 1:
+        questions_path = Path("sample_questions.json")
+        results_path = Path("results.json")
+    elif len(sys.argv) == 3:
+        questions_path = Path(sys.argv[1])
+        results_path = Path(sys.argv[2])
+    else:
+        print("Usage: python run_questions.py [<questions.json> <results.json>]")
         sys.exit(1)
 
-    questions_path = sys.argv[1]
-    results_path = sys.argv[2]
-
-    with open(questions_path, "r", encoding="utf-8") as f:
+    with questions_path.open("r", encoding="utf-8") as f:
         questions = json.load(f)
 
     results = []
@@ -30,7 +37,7 @@ def main():
         )
         print(f"[{qid}] dont_know={res['dont_know']} | sources={res['sources']}")
 
-    with open(results_path, "w", encoding="utf-8") as f:
+    with results_path.open("w", encoding="utf-8") as f:
         json.dump(results, f, indent=2, ensure_ascii=False)
 
     print(f"\nSaved {len(results)} results to {results_path}")

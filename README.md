@@ -1,237 +1,162 @@
-# 🎓 NFIT Campus Help Desk AI
+# NFIT Campus Help Desk AI
 
-An AI-powered student help desk chatbot developed as a capstone project for **Northfield Institute of Technology (NFIT)**. The system helps students get accurate information about academic regulations, attendance requirements, examination schedules, tuition fees, and refund policies using official institutional PDF documents.
+A terminal-based Retrieval-Augmented Generation (RAG) assistant developed as a capstone project for **Northfield Institute of Technology (NFIT)**. It answers student questions about academic regulations, attendance rules, examination procedures, tuition fees, and refund policies strictly from the official NFIT PDF documents, citing the exact PDF filename and 1-indexed page number.
 
-The application uses **Google Gemini 3.5 Flash-Lite**, **Pydantic Structured Outputs**, and a **Hybrid Retrieval-Augmented Generation (RAG)** pipeline to provide reliable answers with exact PDF page citations.
-
-The project runs directly through the **Python terminal**, allowing students to interact with the chatbot and receive answers without requiring a Streamlit interface.
+The application uses **Google Gemini 3.5 Flash-Lite**, **Pydantic Structured Outputs**, and a **Hybrid Retrieval-Augmented Generation (RAG)** pipeline to provide reliable answers directly from the Python terminal.
 
 ## ✨ Key Features
 
-- **AI-Powered Student Assistance:** Answers student queries using an AI-powered chatbot.
-- **Hybrid RAG Retrieval:** Combines clause-based matching and keyword scoring to retrieve relevant information from official PDF documents.
-- **Updated Rule Detection:** Prioritizes newer administrative circulars over older academic regulations when resolving conflicting information.
-- **Accurate PDF Citations:** Provides source references and page numbers to support generated answers.
-- **Structured AI Responses:** Uses Pydantic to validate structured responses containing answers, sources, and a `dont_know` flag.
-- **Hallucination Prevention:** Avoids unsupported answers and handles questions outside the available knowledge base.
-- **Table-Aware Retrieval:** Preserves fee, refund, and grading tables for accurate information retrieval.
-- **Terminal-Based Interaction:** Allows users to ask questions and receive answers directly through the Python terminal.
-- **Automated Question Testing:** Supports batch testing through predefined and custom question sets.
-- **Evaluation System:** Uses an evaluation script to analyze chatbot responses and calculate performance scores.
+- **AI-Powered Student Assistance:** Answers student queries strictly from official NFIT policy documents.
+- **Hybrid RAG Retrieval:** Combines BM25, TF-IDF cosine similarity, and exact clause/code matching to retrieve relevant information.
+- **Dynamic Circular Supersession:** Prioritizes newer administrative circulars over older academic regulations when resolving replaced clauses.
+- **Accurate PDF Citations:** Validates returned source filenames and 1-indexed page numbers against retrieved active chunks.
+- **Structured AI Responses:** Uses Pydantic to validate JSON responses containing `answer`, `sources`, and a `dont_know` flag.
+- **Hallucination Prevention:** Declines unsupported or out-of-scope questions and clears `sources` when `dont_know` is `true`.
+- **Table-Aware PDF Extraction:** Preserves fee, refund, and grading tables as Markdown tables for accurate retrieval.
+- **Terminal-Based Interaction:** Supports single-question CLI calls and an interactive terminal session via `ask.py`.
+- **Automated Testing & Evaluation:** Includes batch testing (`run_questions.py`), a custom evaluation set (`eval/test_set.json`), and scoring via `score.py` and `eval/evaluate.py`.
 
 ## 🛠️ Technologies Used
 
-- Python
-- Google Gemini 3.5 Flash-Lite
+- Python (3.10+)
+- Google Gemini 3.5 Flash-Lite (`google-genai`)
 - Pydantic
-- Retrieval-Augmented Generation (RAG)
-- Hybrid Information Retrieval
-- PDF Document Processing
+- `pypdf`
+- `scikit-learn` (TF-IDF) & BM25 Hybrid Retrieval
+- `python-dotenv` (`.env` configuration)
 - JSON
-- Environment Variables (`.env`)
 
 ## 📁 Project Structure
 
 ```text
-campus_helpdesk/
-│
-├── documents/
-│   ├── nfit_academic_regulations_r2024.pdf
-│   ├── nfit_fee_and_refund_policy_2026-27.pdf
-│   ├── circular_AC-07-2026_attendance.pdf
-│   └── circular_EX-03-2026_examinations.pdf
-│
-├── eval/
-│   └── evaluate.py
-│
-├── helpdesk.py
-├── ask.py
-├── run_questions.py
-├── sample_questions.json
-│
+genai-nexas-m2-capstone-aida/
+├── README.md
 ├── requirements.txt
-├── .env
 ├── .env.example
 ├── .gitignore
-└── README.md
+├── ask.py
+├── run_questions.py
+├── score.py
+├── documents/
+│   ├── circular_AC-07-2026_attendance.pdf
+│   ├── circular_EX-03-2026_examinations.pdf
+│   ├── nfit_academic_regulations_r2024.pdf
+│   └── nfit_fee_and_refund_policy_2026-27.pdf
+├── helpdesk/
+│   ├── __init__.py
+│   └── pipeline.py
+└── eval/
+    ├── test_set.json
+    ├── evaluate.py
+    └── experiments.md
 ```
 
-## 📄 Main Python Files
+## 📄 Main Components
 
-| File                    | Description                                                                                                   |
-| ----------------------- | ------------------------------------------------------------------------------------------------------------- |
-| `helpdesk.py`           | Core AI engine responsible for document retrieval, hybrid search, prompt instructions, and answer generation. |
-| `ask.py`                | Provides the terminal-based chatbot interface for asking questions.                                           |
-| `run_questions.py`      | Executes predefined or custom questions and generates JSON result files.                                      |
-| `eval/evaluate.py`      | Evaluates chatbot responses and calculates performance scores.                                                |
-| `sample_questions.json` | Contains predefined sample questions used for testing and evaluation.                                         |
-| `requirements.txt`      | Contains the Python libraries and dependencies required to run the project.                                   |
-| `.env.example`          | Provides an example configuration for environment variables.                                                  |
-| `.gitignore`            | Specifies files and folders that should be excluded from GitHub.                                              |
+| Path | Purpose |
+| --- | --- |
+| `helpdesk/pipeline.py` | Core RAG pipeline (`ask(question)`): `.env` loading, layout PDF extraction with Markdown tables, clause-aware chunking, dynamic circular supersession, BM25 + TF-IDF hybrid retrieval, Gemini structured JSON output, and citation validation. |
+| `ask.py` | Terminal entry point for single questions or interactive mode (`python ask.py "your question"`). |
+| `run_questions.py` | Batch runner: `python run_questions.py <questions.json> <results.json>`. |
+| `score.py` | Official 50-point scoring script (`python score.py <questions.json> <results.json>`). |
+| `eval/test_set.json` | Custom 10-question evaluation set covering bare clauses (`9.3`), newer circular overrides, unreplaced older clauses, table math, and decline cases. |
+| `eval/evaluate.py` | Runs `ask()` on a question set (`eval/test_set.json` by default), scores with `score.py`, and writes a report. |
+| `eval/experiments.md` | Documented pipeline changes, experiments, and verification results. |
+| `requirements.txt` | Python dependencies required to run the project. |
+| `.env.example` | Example environment configuration template. |
+| `.gitignore` | Specifies files and folders excluded from Git (including `.env` and generated outputs). |
 
 ## 📚 Knowledge Base
 
-The chatbot uses official NFIT PDF documents as its knowledge source:
+The chatbot uses four official NFIT PDF documents stored in `documents/`:
 
-1. **Academic Regulations R2024** – Academic rules, regulations, and institutional policies.
-2. **Fee and Refund Policy 2026–27** – Tuition fees, hostel fees, mess fees, and refund policies.
-3. **Attendance Circular AC-07/2026** – Updated attendance requirements and condonation rules.
-4. **Examination Circular EX-03/2026** – Examination schedules, hall regulations, and re-evaluation policies.
+1. **Academic Regulations R2024** (`nfit_academic_regulations_r2024.pdf`) – Academic rules, regulations, and institutional policies.
+2. **Fee and Refund Policy 2026–27** (`nfit_fee_and_refund_policy_2026-27.pdf`) – Tuition fees, hostel fees, mess fees, and refund policies.
+3. **Attendance Circular AC-07/2026** (`circular_AC-07-2026_attendance.pdf`) – Updated attendance requirements and condonation rules.
+4. **Examination Circular EX-03/2026** (`circular_EX-03-2026_examinations.pdf`) – Examination schedules, hall regulations, and re-evaluation policies.
 
 ## ⚙️ Installation and Setup
 
-### 1. Clone the Repository
+1. **Create and activate a virtual environment (Python 3.10+):**
+
+   ```bash
+   python -m venv .venv
+   ```
+
+   **Windows (PowerShell):**
+
+   ```powershell
+   .\.venv\Scripts\Activate.ps1
+   ```
+
+2. **Install dependencies:**
+
+   ```bash
+   pip install -r requirements.txt
+   ```
+
+3. **Configure `.env`:**
+
+   Copy `.env.example` to `.env` and add your Gemini API key (never commit `.env` to GitHub):
+
+   ```env
+   GEMINI_API_KEY=your-gemini-api-key-here
+   GEMINI_MODEL=gemini-3.5-flash-lite
+   ```
+
+## 🚀 Running from the Terminal
+
+### Ask a Single Question
 
 ```bash
-git clone <your-github-repository-url>
+python ask.py "What does 9.3 say?"
 ```
 
-### 2. Open the Project Folder
+### Start an Interactive Session
 
 ```bash
-cd campus_helpdesk
+python ask.py
 ```
 
-### 3. Create a Virtual Environment
-
-```bash
-python -m venv venv
-```
-
-### 4. Activate the Virtual Environment
-
-**Windows:**
-
-```bash
-venv\Scripts\activate
-```
-
-### 5. Install Dependencies
-
-```bash
-pip install -r requirements.txt.txt
-```
-
-### 6. Configure Gemini API Key
-
-Create a copy of `.env.example` and rename it to `.env`.
-
-Add your Gemini API key:
-
-```env
-GEMINI_API_KEY=your_gemini_api_key
-```
-
-Replace `your_gemini_api_key` with your actual Gemini API key.
-
-**Important:** Never upload your `.env` file or API key to GitHub. The `.env` file is excluded using `.gitignore`.
-
-### 7. Run the Application
-
-Run the following command in your activated Python environment:
-
-```bash
-python helpdesk.py
-```
-
-The chatbot will start directly in the Python terminal. Students can enter their questions and receive AI-generated answers with relevant PDF source citations.
+Type `exit` or `quit` to stop the session.
 
 ## 🧪 Testing and Evaluation
 
-The project includes automated question testing and an evaluation system to assess chatbot performance.
-
-### Run Sample Questions
+### Run & Score a Question Set
 
 ```bash
-python run_questions.py
+python run_questions.py sample_questions.json results.json
+python score.py sample_questions.json results.json
 ```
 
-This executes predefined questions from `sample_questions.json` and generates response results.
-
-### Run Evaluation
-
-To evaluate chatbot performance, execute:
+### Run & Score the Custom Evaluation Set
 
 ```bash
-python eval/evaluate.py
+python eval/evaluate.py eval/test_set.json eval_report.md
 ```
 
-The evaluation script analyzes generated chatbot responses and calculates performance scores.
+### Verification Summary
 
-### Testing Components
-
-- **sample_questions.json:** Contains predefined questions for chatbot testing.
-- **run_questions.py:** Executes questions and generates result files.
-- **eval/evaluate.py:** Evaluates chatbot responses and calculates performance scores.
-
-## 🔐 Environment Configuration
-
-The project uses environment variables to securely store sensitive configuration details.
-
-Example `.env.example`:
-
-```env
-GEMINI_API_KEY=your_gemini_api_key
-```
-
-The actual `.env` file should contain your private API key and must not be committed to GitHub.
-
-## 🚫 Git Ignore Configuration
-
-The `.gitignore` file prevents unnecessary and sensitive files from being uploaded to the repository.
-
-Example:
-
-```gitignore
-# Environment variables
-.env
-.env.*
-
-!.env.example
-
-# Python virtual environment
-venv/
-.venv/
-
-# Python cache
-__pycache__/
-*.py[cod]
-
-# Evaluation cache
-eval/__pycache__/
-
-# Generated evaluation results
-eval/results/
-results/
-output/
-
-# IDE files
-.vscode/
-.idea/
-
-# Operating system files
-.DS_Store
-Thumbs.db
-```
+- **Offline Retrieval & Pipeline Verification:**
+  - `sample_questions.json`: **8/8** answerable questions retrieve the exact expected active `(doc, page)` source as top results (`S01`–`S08`), and context-aware clause detection filters decimal metrics (`CGPA 8.2` -> `[]`, `clause 4.3` -> `["4.3"]`).
+  - `eval/test_set.json`: **8/8** answerable questions (`T01`–`T08`, including bare clause `"9.3"`) rank the exact expected active `(doc, page)` source at **#1**, with dynamic supersession isolating only replaced R2024 clauses (`3.1`, `3.3`, partial `3.5`, `7.2`, `7.3`).
+- **Live `score.py` Run (requires `GEMINI_API_KEY` in `.env`):**
+  - Run `python run_questions.py sample_questions.json results.json` and `python score.py sample_questions.json results.json` after setting `.env` to record live scores (see [eval/experiments.md](eval/experiments.md)).
 
 ## 🎯 Project Objective
 
-The main objective of NFIT Campus Help Desk AI is to simplify student access to institutional information by providing a centralized, intelligent, and reliable question-answering system.
+The main objective of NFIT Campus Help Desk AI is to simplify student access to institutional information by providing a centralized, intelligent, and reliable question-answering system. It reduces the need for students to manually search through multiple policy documents and helps them find accurate academic and administrative information quickly.
 
-It reduces the need for students to manually search through multiple policy documents and helps them find relevant academic and administrative information quickly.
+## 🔮 Future Enhancements
 
-## 🚀 Future Enhancements
-
-- Develop a web-based chatbot interface.
+- Add a web-based chatbot interface.
 - Add support for additional institutional documents.
-- Improve retrieval accuracy and response evaluation.
+- Improve retrieval accuracy and automated evaluation.
 - Introduce student authentication.
 - Expand support for multilingual student queries.
 
 ## 👩‍💻 Project Information
 
-**Project Type:** Academic Capstone Project
-
-**Domain:** Artificial Intelligence | Generative AI | Natural Language Processing | Information Retrieval
-
-**Institution:** Northfield Institute of Technology (NFIT)
+- **Project Type:** Academic Capstone Project
+- **Domain:** Artificial Intelligence | Generative AI | Natural Language Processing | Information Retrieval
+- **Institution:** Northfield Institute of Technology (NFIT)

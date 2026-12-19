@@ -1,21 +1,27 @@
 # Environment variables & secrets
 .env
 
-# Python bytecode & cache
-__pycache__/
-*.py[cod]
-*$py.class
-
 # Virtual environments
 .venv/
 venv/
 env/
+
+# Local data pack folder
+data/
+
+# Python bytecode & cache
+__pycache__/
+*.py[cod]
+*$py.class
 
 # IDE & OS files
 .vscode/
 .DS_Store
 Thumbs.db
 
-# Generated output files (optional: remove lines below if you want to commit results)
+# Generated output files
 results.json
 custom_results.json
+eval/eval_report.md
+eval/eval_report.json
+eval/test_results.json
