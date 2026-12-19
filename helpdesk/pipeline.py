@@ -17,15 +17,10 @@ from pydantic import BaseModel, Field
 from pypdf import PdfReader
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.metrics.pairwise import cosine_similarity
-from dotenv import load_dotenv
-
-load_dotenv(override=True)
-ENV_PATH = Path(__file__).resolve().parent.parent / ".env"
-load_dotenv(dotenv_path=ENV_PATH, override=True)
-
 _CLIENT = None
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
+ENV_PATH = PROJECT_ROOT / ".env"
 DOCUMENTS_DIR = PROJECT_ROOT / "documents"
 
 # Known document ordering metadata (chronological priority: higher overrides lower on replaced clauses)
@@ -1053,10 +1048,8 @@ def ask(question: str) -> dict[str, Any]:
     )
 
     if not dont_know and not sources:
-        # If the model declined implicitly or failed to provide any valid retrieved source
-        answer_lower = str(result.get("answer", "")).lower()
-        if any(phrase in answer_lower for phrase in ("i don't know", "i can't know", "not mentioned", "no information")):
-            dont_know = True
+        # If no valid retrieved source remains after validation, mark dont_know = True
+        dont_know = True
 
     return {
         "answer": str(result.get("answer", "I don't know.")).strip(),

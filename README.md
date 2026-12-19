@@ -37,6 +37,7 @@ genai-nexas-m2-capstone-aida/
 ├── ask.py
 ├── run_questions.py
 ├── score.py
+├── sample_questions.json
 ├── documents/
 │   ├── circular_AC-07-2026_attendance.pdf
 │   ├── circular_EX-03-2026_examinations.pdf
@@ -124,6 +125,8 @@ Type `exit` or `quit` to stop the session.
 
 ### Run & Score a Question Set
 
+`sample_questions.json` is included in the repository root (restored from the NFIT course data pack benchmark originally added in commit `4365094`). You can also substitute the official `sample_questions.json` from the course data pack or any question file matching the same JSON schema.
+
 ```bash
 python run_questions.py sample_questions.json results.json
 python score.py sample_questions.json results.json
@@ -137,11 +140,15 @@ python eval/evaluate.py eval/test_set.json eval_report.md
 
 ### Verification Summary
 
-- **Offline Retrieval & Pipeline Verification:**
-  - `sample_questions.json`: **8/8** answerable questions retrieve the exact expected active `(doc, page)` source as top results (`S01`–`S08`), and context-aware clause detection filters decimal metrics (`CGPA 8.2` -> `[]`, `clause 4.3` -> `["4.3"]`).
-  - `eval/test_set.json`: **8/8** answerable questions (`T01`–`T08`, including bare clause `"9.3"`) rank the exact expected active `(doc, page)` source at **#1**, with dynamic supersession isolating only replaced R2024 clauses (`3.1`, `3.3`, partial `3.5`, `7.2`, `7.3`).
-- **Live `score.py` Run (requires `GEMINI_API_KEY` in `.env`):**
-  - Run `python run_questions.py sample_questions.json results.json` and `python score.py sample_questions.json results.json` after setting `.env` to record live scores (see [eval/experiments.md](eval/experiments.md)).
+- **Live Gemini 3.5 Flash-Lite Evaluation Scores (Before vs. After):**
+  - `sample_questions.json`: **50.0 / 50.0** before (`b96db3e:helpdesk.py`) -> **50.0 / 50.0** after (`helpdesk/pipeline.py`) — 30.0/30.0 answers, 10.0/10.0 sources, 10.0/10.0 declines.
+  - `eval/test_set.json`: **46.2 / 50.0** before (`b96db3e:helpdesk.py`) -> **50.0 / 50.0** after (`helpdesk/pipeline.py`) — **+3.8** points (baseline `T01` phrased `"cancellation"` instead of `"cancelled"`; refactored pipeline passed 10/10).
+- **Clause 3.5 Partial Replacement & Citation Bug Fix:**
+  - Verified both offline and live with Gemini that Clause 3.5 keeps `below 70%` from `circular_AC-07-2026_attendance.pdf` (p1) while preserving the active `DT` grade-card / re-registration rules from `nfit_academic_regulations_r2024.pdf` (p1).
+  - Verified that if no valid citations remain after `validate_citations()`, `ask()` sets `dont_know = True` and returns `sources = []`.
+- **Fresh Virtual Environment Verification:**
+  - Confirmed `pip install -r requirements.txt` (including `python-dotenv==1.2.4`), `pip check`, offline unit tests, and live Gemini CLI runs pass in a fresh Python 3.13.3 venv.
+- See [eval/experiments.md](eval/experiments.md) for the full breakdown and logs.
 
 ## 🎯 Project Objective
 

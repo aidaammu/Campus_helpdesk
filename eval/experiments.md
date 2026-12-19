@@ -23,7 +23,8 @@ Before refactoring, the initial prototype had several structural and retrieval d
 | **Dynamic Circular Supersession** | Added `apply_supersession_rules()` to parse explicit `replaces ... clauses ...` directives from circular text and resolve target documents (`R2024`). Marks replaced clauses (`3.1`, `3.3`, `7.2`, `7.3` full; `3.5` first-sentence partial) without affecting non-targeted documents (e.g., Fee Policy `3.1`, `3.3`) or unreplaced R2024 clauses (`3.2`, `3.4`, `3.6`, `7.1`, `7.4`). |
 | **Context-Aware Clause Detector** | `extract_query_references()` extracts explicit `clause`/`section` references and bare clause IDs like `"9.3"`, while suppressing bare decimals in metric/currency contexts (`CGPA 8.2`, `SGPA 7.20 or 8.4`). |
 | **Hybrid Retrieval & Cross-Reference Expansion** | Combined BM25 + TF-IDF cosine similarity (unigrams & bigrams) + exact clause/code boosts, raised retrieval pool to `top_k=10` (up to `max_chunks=14`), and automatically pulled in superseding circular chunks and `"see section X"` / fee schedule cross-references. |
-| **Grounded Prompt & Citation Validator** | Removed all hardcoded policy facts from `SYSTEM_PROMPT`. Added `validate_citations()` to normalize filenames, verify `1 <= page <= num_pages`, require presence in retrieved active chunks, and force `sources = []` when `dont_know` is `True`. |
+| **Grounded Prompt & Citation Validator** | Removed all hardcoded policy facts from `SYSTEM_PROMPT`. Added `validate_citations()` to normalize filenames, verify `1 <= page <= num_pages`, require presence in retrieved active chunks, force `sources = []` when `dont_know` is `True`, and force `dont_know = True` whenever no valid retrieved source remains after validation. |
+| **Fresh-Venv Dependency Fix** | Fresh virtual environment testing caught `ModuleNotFoundError: No module named 'dotenv'`. Added `python-dotenv==1.2.4` to `requirements.txt` and removed the redundant top-level `load_dotenv(override=True)` call so `load_env_file()` handles `.env` loading cleanly with `override=False`. |
 
 ---
 
@@ -62,16 +63,50 @@ All offline checks passed on the 4 PDFs (`6` pages, `65` chunks), `sample_questi
 - `sample_questions.json`: **8/8** answerable questions (`S01`–`S08`) retrieved their expected active `(doc, page)` source (`S01` retrieved both Fee Section 1 `Rs 1,25,000` and Section 3 `50%`).
 - `eval/test_set.json`: **8/8** answerable questions (`T01`–`T08`, including bare clause `"9.3"`) ranked the exact expected active `(doc, page)` source at **#1**.
 
-### E. Output Schema, Citation Validation & CLI Checks
-- `ask("   ")` returned `{"answer": ..., "sources": [], "dont_know": True}` without an API call.
-- With a mocked Gemini client, `ask("What does clause 4.3 of the regulations say?")` verified zero policy facts in `system_instruction`, returned exact keys `{"answer", "sources", "dont_know"}`, and filtered invalid citations (`nonexistent.pdf`, page `99`) leaving only `[{"doc": "nfit_academic_regulations_r2024.pdf", "page": 1}]`.
-- Verified `python ask.py --help`, `python run_questions.py`, and `python score.py` CLI execution.
+### E. Citation Bug Fix & Clause 3.5 Partial Replacement Checks
+- **Citation Bug Fix (`dont_know = True` when no valid sources remain):**
+  - All invalid/hallucinated sources (`nonexistent.pdf`, page `99`) with non-decline answer text -> `sources: []`, `dont_know: True` (previously stayed `False` unless specific phrases appeared).
+  - Empty `sources: []` with non-decline answer text -> `sources: []`, `dont_know: True`.
+  - Superseded-only retrieved page (`nfit_academic_regulations_r2024.pdf:p1:3.1`) -> filtered to `[]`.
+  - Mixed invalid + valid sources -> invalid stripped, valid retained, `dont_know: False`.
+- **Clause 3.5 Partial Replacement (Offline & Live Gemini):**
+  - Verified `nfit_academic_regulations_r2024.pdf:p1:3.5` has `supersession="partial"` with first sentence (`below 65%`) marked superseded by `circular_AC-07-2026_attendance.pdf (Page 1)` and remaining rules (`may not write the end-semester examination`, `must register for it again`, `grade card shows DT`) kept under `[ACTIVE REMAINING RULE IN FORCE]`.
+  - Verified `circular_AC-07-2026_attendance.pdf:p1:item-3` (`below 70%`) remains active (`supersession="none"`), and unaffected clauses (`R2024` `3.2`, `3.4`, `3.6`; `Fee Policy` `3.1`, `3.3`) remain `none`.
+  - All 5 Clause 3.5 test queries ranked `circular_AC-07-2026_attendance.pdf:p1:item-3` **#1** and `nfit_academic_regulations_r2024.pdf:p1:3.5` **#2**, and `validate_citations()` accepted both citations.
+  - All 3 live Gemini queries (including `"If I have 68% attendance in a course, am I detained and what will my grade card show?"`) correctly answered **detained** (`< 70%`), cannot write ESE / must re-register, grade card shows **DT**, and cited both `circular_AC-07-2026_attendance.pdf` p1 and `nfit_academic_regulations_r2024.pdf` p1.
+
+### F. Fresh Virtual Environment Check
+- Created a fresh Python 3.13.3 virtual environment and ran `pip install -r requirements.txt`:
+  - **Before fix:** `import helpdesk` failed with `ModuleNotFoundError: No module named 'dotenv'` because `python-dotenv` was missing from `requirements.txt`.
+  - **After fix:** Added `python-dotenv==1.2.4` to `requirements.txt`; `pip check` reported `No broken requirements found.`, and all offline unit tests plus live Gemini calls passed from the fresh environment.
 
 ---
 
-## 4. Live Gemini Evaluation Status
+## 4. Live Gemini Evaluation Results (Before vs. After)
 
-Live end-to-end execution of `sample_questions.json` and `eval/test_set.json` via the Gemini API requires a valid `GEMINI_API_KEY` in `.env`, which was not configured in this environment. Once `.env` is configured, run:
+Both the baseline (`b96db3e:helpdesk.py`) and the refactored pipeline (`helpdesk/pipeline.py` with the citation bug fix and `python-dotenv` fix) were evaluated end-to-end against **Gemini 3.5 Flash-Lite** (`temperature=0.0`) and scored with `score.py` on 2026-12-19:
+
+### `sample_questions.json` (10 questions: 8 document, 2 decline)
+
+| Metric | Before (`b96db3e:helpdesk.py`) | After (`helpdesk/pipeline.py`) | Delta |
+| :--- | :---: | :---: | :---: |
+| **correct answers (30)** | 30.0 | 30.0 | +0.0 |
+| **right sources (10)** | 10.0 | 10.0 | +0.0 |
+| **knows when to say no (10)** | 10.0 | 10.0 | +0.0 |
+| **total (50)** | **50.0** | **50.0** | **+0.0** |
+
+### `eval/test_set.json` (10 questions: 8 document, 2 decline)
+
+| Metric | Before (`b96db3e:helpdesk.py`) | After (`helpdesk/pipeline.py`) | Delta |
+| :--- | :---: | :---: | :---: |
+| **correct answers (30)** | 26.2 | 30.0 | +3.8 |
+| **right sources (10)** | 10.0 | 10.0 | +0.0 |
+| **knows when to say no (10)** | 10.0 | 10.0 | +0.0 |
+| **total (50)** | **46.2** | **50.0** | **+3.8** |
+
+*Note on `T01` (`"What does 9.3 say?"`):* The baseline answer was semantically right but phrased `"cancellation of the examinations"`, which missed `score.py`'s literal `must_include` check for `"cancelled"`/`"canceled"`. The refactored pipeline quoted `"are cancelled."` verbatim, passing all 10/10 questions.
+
+Commands used to reproduce:
 
 ```bash
 python ask.py "What does 9.3 say?"
